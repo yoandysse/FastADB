@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:fastadb/core/services/process_runner.dart';
@@ -14,6 +15,8 @@ class FakeProcessRunner implements ProcessRunner {
     String? workingDirectory,
     Map<String, String>? environment,
     bool runInShell = false,
+    Encoding? stdoutEncoding = systemEncoding,
+    Encoding? stderrEncoding = systemEncoding,
   }) async {
     calls.add(args);
     return _handler(args);

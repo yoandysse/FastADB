@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:fastadb/core/models/connection_status.dart';
 import 'package:fastadb/core/services/adb_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -106,6 +108,84 @@ device-4	no permissions
       expect(result.success, isTrue);
       expect(result.message, 'ok');
       expect(captured.last, contains('/opt/android/adb -s serial-1'));
+    });
+
+    test(
+      'runShortcutCommand replaces APK placeholder with quoted path',
+      () async {
+        late List<String> captured;
+        final service = AdbService(
+          adbPath: '/opt/android/adb',
+          runner: FakeProcessRunner((args) async {
+            captured = args;
+            return processResult(stdout: 'Success');
+          }),
+        );
+
+        final result = await service.runShortcutCommand(
+          'adb -s %DEVICE% install %APK%',
+          'serial-1',
+          apkPath: '/Users/me/My Apps/example app.apk',
+        );
+
+        expect(result.success, isTrue);
+        expect(captured.last, contains('/opt/android/adb -s serial-1 install'));
+        expect(captured.last, contains("'/Users/me/My Apps/example app.apk'"));
+      },
+    );
+
+    test('runShortcutCommand requires APK path for APK placeholder', () async {
+      final service = AdbService(
+        adbPath: '/opt/android/adb',
+        runner: FakeProcessRunner((_) async => processResult(stdout: 'ok')),
+      );
+
+      final result = await service.runShortcutCommand(
+        'adb -s %DEVICE% install %APK%',
+        'serial-1',
+      );
+
+      expect(result.success, isFalse);
+      expect(result.error, contains('Select an APK'));
+    });
+
+    test('captureScreenshot returns PNG bytes from exec-out', () async {
+      late List<String> captured;
+      final pngBytes = Uint8List.fromList([137, 80, 78, 71, 13, 10, 26, 10]);
+      final service = AdbService(
+        adbPath: '/opt/android/adb',
+        runner: FakeProcessRunner((args) async {
+          captured = args;
+          return processResult(stdout: pngBytes);
+        }),
+      );
+
+      final result = await service.captureScreenshot('serial-1');
+
+      expect(result.success, isTrue);
+      expect(result.bytes, pngBytes);
+      expect(captured, [
+        '/opt/android/adb',
+        '-s',
+        'serial-1',
+        'exec-out',
+        'screencap',
+        '-p',
+      ]);
+    });
+
+    test('captureScreenshot reports empty image data', () async {
+      final service = AdbService(
+        adbPath: '/opt/android/adb',
+        runner: FakeProcessRunner(
+          (_) async => processResult(stdout: Uint8List(0)),
+        ),
+      );
+
+      final result = await service.captureScreenshot('serial-1');
+
+      expect(result.success, isFalse);
+      expect(result.error, contains('no image data'));
     });
   });
 }

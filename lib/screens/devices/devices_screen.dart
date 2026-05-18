@@ -11,6 +11,8 @@ import '../../core/models/device.dart';
 import '../../core/models/shortcut.dart';
 import '../../core/services/adb_service.dart';
 import '../../l10n/app_localizations.dart';
+import '../../shared/widgets/apk_install_dialog.dart';
+import '../../shared/widgets/screenshot_preview_dialog.dart';
 import 'widgets/add_device_modal.dart';
 
 class DevicesScreen extends ConsumerWidget {
@@ -1014,6 +1016,35 @@ class _GlobalShortcuts extends ConsumerWidget {
   }
 
   void _runOn(BuildContext context, Shortcut shortcut, Device device) {
+    if (shortcut.commandTemplate.contains('screencap')) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => ScreenshotPreviewDialog(
+          deviceAlias: device.alias,
+          onCapture: () => notifier.captureScreenshot(device),
+        ),
+      );
+      return;
+    }
+
+    if (shortcut.commandTemplate.contains('%APK%')) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => ApkInstallDialog(
+          deviceAlias: device.alias,
+          commandTemplate: shortcut.commandTemplate,
+          onInstall: (apkPath) => notifier.runShortcut(
+            device,
+            shortcut.commandTemplate,
+            apkPath: apkPath,
+          ),
+        ),
+      );
+      return;
+    }
+
     showDialog(
       context: context,
       barrierDismissible: true,

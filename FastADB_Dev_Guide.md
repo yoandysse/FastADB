@@ -301,7 +301,7 @@ Pendiente:
 Version actual:
 
 ```yaml
-version: 0.1.0-beta.4+4
+version: 0.1.0-beta.7+7
 ```
 
 Tags:
@@ -311,6 +311,9 @@ v0.1.0-beta.1
 v0.1.0-beta.2
 v0.1.0-beta.3
 v0.1.0-beta.4
+v0.1.0-beta.5
+v0.1.0-beta.6
+v0.1.0-beta.7
 v0.2.0-beta.1
 v1.0.0
 ```

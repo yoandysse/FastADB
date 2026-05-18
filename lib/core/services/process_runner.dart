@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 const _toolPathEntries = [
@@ -33,6 +34,8 @@ abstract class ProcessRunner {
     String? workingDirectory,
     Map<String, String>? environment,
     bool runInShell = false,
+    Encoding? stdoutEncoding = systemEncoding,
+    Encoding? stderrEncoding = systemEncoding,
   });
 
   /// Start a long-running process and return a Stream of output.
@@ -52,6 +55,8 @@ class DefaultProcessRunner implements ProcessRunner {
     String? workingDirectory,
     Map<String, String>? environment,
     bool runInShell = false,
+    Encoding? stdoutEncoding = systemEncoding,
+    Encoding? stderrEncoding = systemEncoding,
   }) async {
     if (args.isEmpty) {
       throw ArgumentError('args cannot be empty');
@@ -67,6 +72,8 @@ class DefaultProcessRunner implements ProcessRunner {
         workingDirectory: workingDirectory,
         environment: toolProcessEnvironment(environment),
         runInShell: runInShell,
+        stdoutEncoding: stdoutEncoding,
+        stderrEncoding: stderrEncoding,
       );
     } catch (e) {
       rethrow;

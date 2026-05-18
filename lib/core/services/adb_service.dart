@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 import '../models/device.dart';
 import '../models/connection_status.dart';
 import '../../shared/utils/adb_output_parser.dart';
@@ -14,6 +15,14 @@ class AdbResult {
   @override
   String toString() =>
       'AdbResult(success: $success, message: $message, error: $error)';
+}
+
+class AdbScreenshotResult {
+  final bool success;
+  final Uint8List? bytes;
+  final String? error;
+
+  AdbScreenshotResult({required this.success, this.bytes, this.error});
 }
 
 class AdbService {
@@ -321,10 +330,17 @@ class AdbService {
   /// so that pipes and redirects work.
   Future<AdbResult> runShortcutCommand(
     String commandTemplate,
-    String deviceSerial,
-  ) async {
+    String deviceSerial, {
+    String? apkPath,
+  }) async {
     try {
       var cmd = commandTemplate.replaceAll('%DEVICE%', deviceSerial);
+      if (cmd.contains('%APK%')) {
+        if (apkPath == null || apkPath.trim().isEmpty) {
+          return AdbResult(success: false, error: 'Select an APK file first');
+        }
+        cmd = cmd.replaceAll('%APK%', _shellQuote(apkPath));
+      }
 
       // Replace leading 'adb' token (with trailing space or end of string)
       // with the configured adb binary path.
@@ -356,6 +372,52 @@ class AdbService {
       return AdbResult(
         success: false,
         error: _friendlyException(e, 'Command failed'),
+      );
+    }
+  }
+
+  String _shellQuote(String value) {
+    if (Platform.isWindows) {
+      return '"${value.replaceAll('"', r'\"')}"';
+    }
+    return "'${value.replaceAll("'", "'\"'\"'")}'";
+  }
+
+  Future<AdbScreenshotResult> captureScreenshot(String deviceSerial) async {
+    try {
+      final result = await _runner.run([
+        adbPath,
+        '-s',
+        deviceSerial,
+        'exec-out',
+        'screencap',
+        '-p',
+      ], stdoutEncoding: null);
+
+      if (result.exitCode != 0) {
+        return AdbScreenshotResult(
+          success: false,
+          error: _friendlyProcessError(result, 'Screenshot failed'),
+        );
+      }
+
+      final stdout = result.stdout;
+      final bytes = stdout is Uint8List
+          ? stdout
+          : Uint8List.fromList(stdout.toString().codeUnits);
+
+      if (bytes.isEmpty) {
+        return AdbScreenshotResult(
+          success: false,
+          error: 'Screenshot returned no image data',
+        );
+      }
+
+      return AdbScreenshotResult(success: true, bytes: bytes);
+    } catch (e) {
+      return AdbScreenshotResult(
+        success: false,
+        error: _friendlyException(e, 'Screenshot failed'),
       );
     }
   }

@@ -1,6 +1,6 @@
 # FastADB Roadmap
 
-Estado actual: `0.1.0-beta.6`
+Estado actual: `0.1.0-beta.7`
 
 FastADB ya cubre el flujo MVP principal: configurar ADB/scrcpy, guardar dispositivos, detectar USB, conectar por WiFi/TCP, ejecutar shortcuts basicos y distribuir builds beta desde GitHub Releases. Este roadmap separa lo que falta para pasar de beta a una version estable.
 
@@ -21,7 +21,7 @@ Objetivo: que los flujos existentes funcionen de forma predecible en macOS, Wind
 - [x] Agregar tests unitarios para `AdbOutputParser`, `AdbService`, `ToolsConfigService`, `DeviceRepository` y `ShortcutRepository`.
 - [x] Revisar edge cases de `adb connect`, dispositivos `unauthorized`, `offline` y permisos USB Linux.
 - [x] Mantener release notes por cada beta.
-- [ ] Exponer estado de actualizaciones dentro de la app usando GitHub Releases.
+- [x] Exponer estado de actualizaciones dentro de la app usando GitHub Releases.
 
 ## Beta 0.2.x - scrcpy, shortcuts y terminal
 
@@ -39,7 +39,7 @@ Objetivo: convertir las integraciones de desarrollo en una experiencia robusta.
   - evitar que todos los shortcuts aparezcan como globales
 - Resolver placeholders adicionales.
   - `%DEVICE%`
-  - `%APK%` con file picker
+  - `%APK%` con file picker y drag/drop
   - posible `%FILE%` para comandos personalizados
 - Implementar terminal streaming.
   - usar `Process.start`
@@ -49,9 +49,9 @@ Objetivo: convertir las integraciones de desarrollo en una experiencia robusta.
 - Revisar comandos predefinidos.
   - Shell
   - Logcat
-  - Screenshot
+  - Screenshot con preview, guardar y repetir
   - Reboot
-  - Install APK
+  - Install APK con selector y drag/drop
 
 ## Beta 0.3.x - Experiencia desktop
 

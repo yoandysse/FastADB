@@ -1,5 +1,17 @@
 # FastADB Release Notes
 
+## 0.1.0-beta.7
+
+Focus: interactive APK installation and screenshot previews.
+
+- Added an Install APK flow with drag-and-drop and file picker support for `.apk` files.
+- Applied the Install APK flow to both saved devices and detected USB/WiFi devices.
+- Added screenshot capture previews with zoomable image display.
+- Added screenshot actions to save the PNG or repeat the capture without closing the dialog.
+- Added macOS read-write entitlement for user-selected save destinations.
+- Added tests for APK placeholder handling and binary screenshot capture.
+- Bumped the app version to `0.1.0-beta.7`.
+
 ## 0.1.0-beta.6
 
 Focus: update checks and saved device/settings polish.

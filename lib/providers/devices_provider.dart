@@ -218,7 +218,11 @@ class DevicesNotifier extends StateNotifier<AsyncValue<List<DeviceState>>> {
     } catch (_) {}
   }
 
-  Future<AdbResult?> runShortcut(Device device, String commandTemplate) async {
+  Future<AdbResult?> runShortcut(
+    Device device,
+    String commandTemplate, {
+    String? apkPath,
+  }) async {
     final adb = _adb;
     if (adb == null) {
       return AdbResult(success: false, error: 'ADB not configured');
@@ -227,7 +231,22 @@ class DevicesNotifier extends StateNotifier<AsyncValue<List<DeviceState>>> {
     if (serial.isEmpty) {
       return AdbResult(success: false, error: 'No serial for device');
     }
-    return adb.runShortcutCommand(commandTemplate, serial);
+    return adb.runShortcutCommand(commandTemplate, serial, apkPath: apkPath);
+  }
+
+  Future<AdbScreenshotResult> captureScreenshot(Device device) async {
+    final adb = _adb;
+    if (adb == null) {
+      return AdbScreenshotResult(
+        success: false,
+        error: AdbOutputParser.adbNotFoundMessage,
+      );
+    }
+    final serial = _effectiveSerial(device);
+    if (serial.isEmpty) {
+      return AdbScreenshotResult(success: false, error: 'No serial for device');
+    }
+    return adb.captureScreenshot(serial);
   }
 
   Future<AdbResult> launchScrcpy(Device device) async {

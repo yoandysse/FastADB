@@ -6,7 +6,7 @@
 
 A cross-platform Flutter desktop application to manage Android devices via ADB without the terminal.
 
-**Current Status:** MVP Beta (`0.1.0-beta.6`)
+**Current Status:** MVP Beta (`0.1.0-beta.7`)
 
 FastADB is currently distributed as a beta pre-release. Expect the core ADB workflows to work, but treat the app as an MVP while installation, packaging, and edge cases continue to stabilize.
 
@@ -16,9 +16,9 @@ Beta builds are published from GitHub Releases:
 
 - Open the repository [Releases](https://github.com/yoandysse/FastADB/releases) page.
 - Download the artifact for your OS:
-  - `FastADB-v0.1.0-beta.6-macos.dmg`
-  - `FastADB-v0.1.0-beta.6-windows-x64.zip`
-  - `FastADB-v0.1.0-beta.6-linux-x64.tar.gz`
+  - `FastADB-v0.1.0-beta.7-macos.dmg`
+  - `FastADB-v0.1.0-beta.7-windows-x64.zip`
+  - `FastADB-v0.1.0-beta.7-linux-x64.tar.gz`
 
 The macOS download is a drag-to-Applications DMG. The current beta builds are not code-signed or notarized, so macOS and Windows may show a security warning the first time the app is opened.
 
@@ -50,6 +50,8 @@ The macOS download is a drag-to-Applications DMG. The current beta builds are no
 - scrcpy launches from device cards when configured
 - Basic shortcuts CRUD with predefined commands
 - `%DEVICE%` placeholder replacement for shortcut execution
+- Install APK shortcut with `.apk` drag/drop or file picker selection
+- Screenshot shortcut with image preview, save, and repeat actions
 - macOS drag-to-Applications DMG packaging
 - Sentry error reporting for beta builds
 
@@ -241,7 +243,7 @@ MAJOR.MINOR.PATCH-prerelease+build
 Current app version:
 
 ```yaml
-version: 0.1.0-beta.6+6
+version: 0.1.0-beta.7+7
 ```
 
 Release tag format:
@@ -253,6 +255,7 @@ v0.1.0-beta.3
 v0.1.0-beta.4
 v0.1.0-beta.5
 v0.1.0-beta.6
+v0.1.0-beta.7
 v0.1.1-beta.1
 v0.2.0-beta.1
 v1.0.0
@@ -272,7 +275,7 @@ After GitHub Actions publishes the artifacts, validate the downloaded builds wit
 Publish a beta release:
 
 ```bash
-git tag v0.1.0-beta.6
+git tag v0.1.0-beta.7
 git push origin main --tags
 ```
 
@@ -356,7 +359,7 @@ flutter pub global run devtools
 ## Known Limitations
 
 - scrcpy is launched directly from the devices provider; a dedicated `ScrcpyService` is still pending.
-- Shortcuts are basic: device-specific assignment, `%APK%`, and long-running command handling are not complete yet.
+- Shortcuts are basic: device-specific assignment and long-running command handling are not complete yet.
 - Terminal output is not streamed in real time for long-running commands such as `logcat`.
 - System tray, close-to-tray, and start-minimized behavior are not integrated yet.
 - macOS has a DMG, but builds are not signed or notarized yet.
@@ -386,4 +389,4 @@ Apache-2.0 - See [`LICENSE`](LICENSE).
 
 ---
 
-**FastADB MVP Beta 0.1.0-beta.6** - Built with Flutter 3.x, Riverpod, Hive, go_router
+**FastADB MVP Beta 0.1.0-beta.7** - Built with Flutter 3.x, Riverpod, Hive, go_router

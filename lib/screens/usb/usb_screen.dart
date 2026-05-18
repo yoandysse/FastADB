@@ -14,6 +14,8 @@ import '../../core/models/connection_status.dart';
 import '../../core/services/adb_service.dart';
 import '../../core/services/process_runner.dart';
 import '../../shared/utils/adb_output_parser.dart';
+import '../../shared/widgets/apk_install_dialog.dart';
+import '../../shared/widgets/screenshot_preview_dialog.dart';
 import '../../l10n/app_localizations.dart';
 
 class UsbScreen extends ConsumerWidget {
@@ -247,6 +249,35 @@ class UsbScreen extends ConsumerWidget {
 
     final adb = AdbService(adbPath: config.adbPath);
     final deviceName = device.model ?? device.serial;
+
+    if (shortcut.commandTemplate.contains('screencap')) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => ScreenshotPreviewDialog(
+          deviceAlias: deviceName,
+          onCapture: () => adb.captureScreenshot(device.serial),
+        ),
+      );
+      return;
+    }
+
+    if (shortcut.commandTemplate.contains('%APK%')) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => ApkInstallDialog(
+          deviceAlias: deviceName,
+          commandTemplate: shortcut.commandTemplate,
+          onInstall: (apkPath) => adb.runShortcutCommand(
+            shortcut.commandTemplate,
+            device.serial,
+            apkPath: apkPath,
+          ),
+        ),
+      );
+      return;
+    }
 
     showDialog(
       context: context,

@@ -243,7 +243,7 @@ MAJOR.MINOR.PATCH-prerelease+build
 Current app version:
 
 ```yaml
-version: 0.1.0-beta.7+7
+version: 0.1.0-beta.8+8
 ```
 
 Release tag format:
@@ -256,6 +256,7 @@ v0.1.0-beta.4
 v0.1.0-beta.5
 v0.1.0-beta.6
 v0.1.0-beta.7
+v0.1.0-beta.8
 v0.1.1-beta.1
 v0.2.0-beta.1
 v1.0.0
@@ -275,7 +276,7 @@ After GitHub Actions publishes the artifacts, validate the downloaded builds wit
 Publish a beta release:
 
 ```bash
-git tag v0.1.0-beta.7
+git tag v0.1.0-beta.8
 git push origin main --tags
 ```
 

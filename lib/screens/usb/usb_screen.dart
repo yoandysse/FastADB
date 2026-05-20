@@ -15,6 +15,8 @@ import '../../core/services/adb_service.dart';
 import '../../core/services/process_runner.dart';
 import '../../shared/utils/adb_output_parser.dart';
 import '../../shared/widgets/apk_install_dialog.dart';
+import '../../shared/widgets/logcat_dialog.dart';
+import '../../shared/widgets/shell_dialog.dart';
 import '../../shared/widgets/screenshot_preview_dialog.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -250,6 +252,32 @@ class UsbScreen extends ConsumerWidget {
     final adb = AdbService(adbPath: config.adbPath);
     final deviceName = device.model ?? device.serial;
 
+    if (_isInteractiveShell(shortcut.commandTemplate)) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => ShellDialog(
+          adbPath: config.adbPath,
+          deviceSerial: device.serial,
+          deviceAlias: deviceName,
+        ),
+      );
+      return;
+    }
+
+    if (shortcut.commandTemplate.contains('logcat')) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => LogcatDialog(
+          adbPath: config.adbPath,
+          deviceSerial: device.serial,
+          deviceAlias: deviceName,
+        ),
+      );
+      return;
+    }
+
     if (shortcut.commandTemplate.contains('screencap')) {
       showDialog(
         context: context,
@@ -288,6 +316,10 @@ class UsbScreen extends ConsumerWidget {
             adb.runShortcutCommand(shortcut.commandTemplate, device.serial),
       ),
     );
+  }
+
+  bool _isInteractiveShell(String commandTemplate) {
+    return RegExp(r'\bshell\s*$').hasMatch(commandTemplate.trim());
   }
 
   void _showActivateWifiFlow(

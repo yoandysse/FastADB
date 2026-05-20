@@ -12,6 +12,8 @@ import '../../core/models/shortcut.dart';
 import '../../core/services/adb_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/widgets/apk_install_dialog.dart';
+import '../../shared/widgets/logcat_dialog.dart';
+import '../../shared/widgets/shell_dialog.dart';
 import '../../shared/widgets/screenshot_preview_dialog.dart';
 import 'widgets/add_device_modal.dart';
 
@@ -960,7 +962,7 @@ class _GlobalShortcuts extends ConsumerWidget {
               .map(
                 (s) => _ShortcutChip(
                   shortcut: s,
-                  onTap: () => _handleTap(context, s, connected),
+                  onTap: () => _handleTap(context, ref, s, connected),
                 ),
               )
               .toList(),
@@ -979,12 +981,13 @@ class _GlobalShortcuts extends ConsumerWidget {
 
   void _handleTap(
     BuildContext context,
+    WidgetRef ref,
     Shortcut shortcut,
     List<DeviceState> connected,
   ) {
     // Priority 1: use the selected device directly — no picker needed
     if (selectedDevice != null) {
-      _runOn(context, shortcut, selectedDevice!);
+      _runOn(context, ref, shortcut, selectedDevice!);
       return;
     }
 
@@ -1000,7 +1003,7 @@ class _GlobalShortcuts extends ConsumerWidget {
 
     // Priority 2: single connected device — auto-dispatch
     if (connected.length == 1) {
-      _runOn(context, shortcut, connected.first.device);
+      _runOn(context, ref, shortcut, connected.first.device);
       return;
     }
 
@@ -1010,12 +1013,63 @@ class _GlobalShortcuts extends ConsumerWidget {
       builder: (_) => _DevicePickerDialog(
         shortcut: shortcut,
         devices: connected,
-        onSelect: (device) => _runOn(context, shortcut, device),
+        onSelect: (device) => _runOn(context, ref, shortcut, device),
       ),
     );
   }
 
-  void _runOn(BuildContext context, Shortcut shortcut, Device device) {
+  void _runOn(
+    BuildContext context,
+    WidgetRef ref,
+    Shortcut shortcut,
+    Device device,
+  ) {
+    if (_isInteractiveShell(shortcut.commandTemplate)) {
+      final adbPath = ref
+          .read(toolsConfigProvider)
+          .maybeWhen(data: (c) => c.adbPath, orElse: () => '');
+      final serial = _effectiveSerial(device);
+      if (adbPath.isEmpty || serial.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('ADB or device serial is missing')),
+        );
+        return;
+      }
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => ShellDialog(
+          adbPath: adbPath,
+          deviceSerial: serial,
+          deviceAlias: device.alias,
+        ),
+      );
+      return;
+    }
+
+    if (shortcut.commandTemplate.contains('logcat')) {
+      final adbPath = ref
+          .read(toolsConfigProvider)
+          .maybeWhen(data: (c) => c.adbPath, orElse: () => '');
+      final serial = _effectiveSerial(device);
+      if (adbPath.isEmpty || serial.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('ADB or device serial is missing')),
+        );
+        return;
+      }
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => LogcatDialog(
+          adbPath: adbPath,
+          deviceSerial: serial,
+          deviceAlias: device.alias,
+        ),
+      );
+      return;
+    }
+
     if (shortcut.commandTemplate.contains('screencap')) {
       showDialog(
         context: context,
@@ -1054,6 +1108,20 @@ class _GlobalShortcuts extends ConsumerWidget {
         runFn: () => notifier.runShortcut(device, shortcut.commandTemplate),
       ),
     );
+  }
+
+  String _effectiveSerial(Device device) {
+    if (device.serial != null && device.serial!.isNotEmpty) {
+      return device.serial!;
+    }
+    if (device.host != null && device.host!.isNotEmpty) {
+      return '${device.host}:${device.port ?? 5555}';
+    }
+    return '';
+  }
+
+  bool _isInteractiveShell(String commandTemplate) {
+    return RegExp(r'\bshell\s*$').hasMatch(commandTemplate.trim());
   }
 }
 

@@ -1,5 +1,17 @@
 # FastADB Release Notes
 
+## 0.1.0-beta.8
+
+Focus: interactive ADB diagnostics and saved USB devices.
+
+- Added an interactive Logcat viewer for saved and detected devices with live streaming, search, pause/resume, clear, follow scroll, and export support.
+- Added an interactive Shell viewer for saved and detected devices with live command input, streamed output, send, and clear actions.
+- Fixed the Shell and Logcat quick actions so long-running ADB sessions no longer block waiting for command completion.
+- Improved USB device saving by listing connected USB devices from ADB, requiring a valid selection, and storing the selected serial with a custom alias.
+- Disabled USB selection in the add-device modal when no connected USB ADB device is available.
+- Standardized the initial macOS window size to `1280 x 720` to match Windows and Linux.
+- Bumped the app version to `0.1.0-beta.8`.
+
 ## 0.1.0-beta.7
 
 Focus: interactive APK installation and screenshot previews.

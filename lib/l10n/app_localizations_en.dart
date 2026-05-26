@@ -301,6 +301,81 @@ class AppLocalizationsEn extends AppLocalizations {
       'Appears in the action bar of all devices';
 
   @override
+  String get fileManagerTitle => 'File Manager';
+
+  @override
+  String get fileManagerLoading => 'Loading...';
+
+  @override
+  String get fileManagerEmpty => 'This folder is empty';
+
+  @override
+  String get fileManagerPermissionDenied =>
+      'Permission denied — this directory cannot be read';
+
+  @override
+  String get fileManagerUpload => 'Upload';
+
+  @override
+  String get fileManagerDownload => 'Download';
+
+  @override
+  String get fileManagerNewFolder => 'New Folder';
+
+  @override
+  String get fileManagerNewFolderHint => 'Folder name';
+
+  @override
+  String get fileManagerDelete => 'Delete';
+
+  @override
+  String fileManagerDeleteConfirm(String name) {
+    return 'Delete \"$name\"? This cannot be undone.';
+  }
+
+  @override
+  String get fileManagerRename => 'Rename';
+
+  @override
+  String get fileManagerRenameHint => 'New name';
+
+  @override
+  String get fileManagerCopyPath => 'Copy path';
+
+  @override
+  String get fileManagerColName => 'Name';
+
+  @override
+  String get fileManagerColSize => 'Size';
+
+  @override
+  String get fileManagerColModified => 'Modified';
+
+  @override
+  String get fileManagerColPermissions => 'Permissions';
+
+  @override
+  String get fileManagerTransferComplete => 'Transfer complete';
+
+  @override
+  String get fileManagerTransferFailed => 'Transfer failed';
+
+  @override
+  String get fileManagerQuickInternal => 'Internal Storage';
+
+  @override
+  String get fileManagerQuickCamera => 'Camera';
+
+  @override
+  String get fileManagerQuickDownloads => 'Downloads';
+
+  @override
+  String get fileManagerQuickTemp => 'Temp';
+
+  @override
+  String get fileManagerErrorRetry => 'Retry';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override

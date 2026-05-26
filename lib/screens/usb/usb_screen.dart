@@ -15,6 +15,7 @@ import '../../core/services/adb_service.dart';
 import '../../core/services/process_runner.dart';
 import '../../shared/utils/adb_output_parser.dart';
 import '../../shared/widgets/apk_install_dialog.dart';
+import '../../shared/widgets/file_manager_dialog.dart';
 import '../../shared/widgets/logcat_dialog.dart';
 import '../../shared/widgets/shell_dialog.dart';
 import '../../shared/widgets/screenshot_preview_dialog.dart';
@@ -270,6 +271,19 @@ class UsbScreen extends ConsumerWidget {
         context: context,
         barrierDismissible: false,
         builder: (_) => LogcatDialog(
+          adbPath: config.adbPath,
+          deviceSerial: device.serial,
+          deviceAlias: deviceName,
+        ),
+      );
+      return;
+    }
+
+    if (shortcut.commandTemplate.contains('shell ls')) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => FileManagerDialog(
           adbPath: config.adbPath,
           deviceSerial: device.serial,
           deviceAlias: deviceName,

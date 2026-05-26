@@ -1,7 +1,10 @@
 import 'dart:io';
+import 'dart:convert' show Utf8Decoder, LineSplitter;
 import 'dart:typed_data';
 import '../models/device.dart';
 import '../models/connection_status.dart';
+import '../models/file_entry.dart';
+import '../models/transfer_progress.dart';
 import '../../shared/utils/adb_output_parser.dart';
 import 'process_runner.dart';
 
@@ -431,4 +434,288 @@ class AdbService {
       return false;
     }
   }
+
+  /// List files in a directory via `adb shell ls -la <path>`
+  Future<List<FileEntry>> listFiles(String serial, String path) async {
+    try {
+      final listPath = path == '/' || path.endsWith('/') ? path : '$path/';
+      final result = await _runner.run([
+        adbPath,
+        '-s',
+        serial,
+        'shell',
+        'ls',
+        '-la',
+        listPath,
+      ]);
+
+      if (result.exitCode != 0) {
+        final output = _combinedOutput(result).toLowerCase();
+        if (output.contains('permission denied')) {
+          throw _PermissionDeniedException(path);
+        }
+        throw AdbCommandException(
+          _friendlyProcessError(result, 'Failed to list directory'),
+        );
+      }
+
+      return AdbOutputParser.parseFilesList(result.stdout.toString(), path);
+    } catch (e) {
+      if (e is _PermissionDeniedException) rethrow;
+      rethrow;
+    }
+  }
+
+  /// Download file via `adb pull` with progress streaming
+  Stream<TransferProgress> pullFile(
+    String serial,
+    String devicePath,
+    String localPath,
+  ) async* {
+    final transferId = _generateTransferId();
+
+    late Process process;
+    try {
+      process = await _runner.start([
+        adbPath,
+        '-s',
+        serial,
+        'pull',
+        devicePath,
+        localPath,
+      ]);
+    } catch (e) {
+      yield TransferProgress(
+        id: transferId,
+        percentage: 0,
+        status: TransferStatus.error,
+        error: _friendlyException(e, 'Transfer failed'),
+        isPull: true,
+      );
+      return;
+    }
+
+    try {
+      await for (final line
+          in process.stderr
+              .transform(const Utf8Decoder(allowMalformed: true))
+              .transform(const LineSplitter())) {
+        final progress = AdbOutputParser.parseTransferProgress(
+          line,
+          transferId: transferId,
+          isPull: true,
+        );
+        if (progress != null) {
+          yield progress;
+        }
+      }
+
+      final exitCode = await process.exitCode;
+      if (exitCode != 0) {
+        yield TransferProgress(
+          id: transferId,
+          percentage: 0,
+          status: TransferStatus.error,
+          error: 'Transfer failed (exit code $exitCode)',
+          isPull: true,
+        );
+      }
+    } finally {
+      process.kill();
+    }
+  }
+
+  /// Upload file via `adb push` with progress streaming
+  Stream<TransferProgress> pushFile(
+    String serial,
+    String localPath,
+    String devicePath,
+  ) async* {
+    final transferId = _generateTransferId();
+
+    late Process process;
+    try {
+      process = await _runner.start([
+        adbPath,
+        '-s',
+        serial,
+        'push',
+        localPath,
+        devicePath,
+      ]);
+    } catch (e) {
+      yield TransferProgress(
+        id: transferId,
+        percentage: 0,
+        status: TransferStatus.error,
+        error: _friendlyException(e, 'Transfer failed'),
+        isPull: false,
+      );
+      return;
+    }
+
+    try {
+      await for (final line
+          in process.stderr
+              .transform(const Utf8Decoder(allowMalformed: true))
+              .transform(const LineSplitter())) {
+        final progress = AdbOutputParser.parseTransferProgress(
+          line,
+          transferId: transferId,
+          isPull: false,
+        );
+        if (progress != null) {
+          yield progress;
+        }
+      }
+
+      final exitCode = await process.exitCode;
+      if (exitCode != 0) {
+        yield TransferProgress(
+          id: transferId,
+          percentage: 0,
+          status: TransferStatus.error,
+          error: 'Transfer failed (exit code $exitCode)',
+          isPull: false,
+        );
+      }
+    } finally {
+      process.kill();
+    }
+  }
+
+  /// Delete a file or directory
+  Future<AdbResult> deleteFile(
+    String serial,
+    String path, {
+    bool recursive = false,
+  }) async {
+    try {
+      final args = recursive ? ['rm', '-rf', path] : ['rm', path];
+      final result = await _runner.run([
+        adbPath,
+        '-s',
+        serial,
+        'shell',
+        ...args,
+      ]);
+
+      if (result.exitCode != 0) {
+        return AdbResult(
+          success: false,
+          error: _friendlyProcessError(result, 'Delete failed'),
+        );
+      }
+
+      return AdbResult(success: true, message: 'Deleted');
+    } catch (e) {
+      return AdbResult(
+        success: false,
+        error: _friendlyException(e, 'Delete failed'),
+      );
+    }
+  }
+
+  /// Create a directory
+  Future<AdbResult> createDirectory(String serial, String path) async {
+    try {
+      final result = await _runner.run([
+        adbPath,
+        '-s',
+        serial,
+        'shell',
+        'mkdir',
+        '-p',
+        path,
+      ]);
+
+      if (result.exitCode != 0) {
+        return AdbResult(
+          success: false,
+          error: _friendlyProcessError(result, 'Failed to create directory'),
+        );
+      }
+
+      return AdbResult(success: true, message: 'Directory created');
+    } catch (e) {
+      return AdbResult(
+        success: false,
+        error: _friendlyException(e, 'Failed to create directory'),
+      );
+    }
+  }
+
+  /// Rename or move a file/directory
+  Future<AdbResult> renameFile(
+    String serial,
+    String oldPath,
+    String newPath,
+  ) async {
+    try {
+      final result = await _runner.run([
+        adbPath,
+        '-s',
+        serial,
+        'shell',
+        'mv',
+        oldPath,
+        newPath,
+      ]);
+
+      if (result.exitCode != 0) {
+        return AdbResult(
+          success: false,
+          error: _friendlyProcessError(result, 'Rename failed'),
+        );
+      }
+
+      return AdbResult(success: true, message: 'Renamed');
+    } catch (e) {
+      return AdbResult(
+        success: false,
+        error: _friendlyException(e, 'Rename failed'),
+      );
+    }
+  }
+
+  /// Get storage info for a path
+  Future<String> getStorageInfo(String serial, String path) async {
+    try {
+      final result = await _runner.run([
+        adbPath,
+        '-s',
+        serial,
+        'shell',
+        'df',
+        path,
+      ]);
+
+      if (result.exitCode == 0) {
+        return result.stdout.toString();
+      }
+      return '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  String _generateTransferId() {
+    return DateTime.now().millisecondsSinceEpoch.toString();
+  }
+}
+
+class AdbCommandException implements Exception {
+  final String message;
+  AdbCommandException(this.message);
+
+  @override
+  String toString() => 'AdbCommandException: $message';
+}
+
+class _PermissionDeniedException implements Exception {
+  final String path;
+  _PermissionDeniedException(this.path);
+
+  @override
+  String toString() => 'PermissionDeniedException: Cannot read $path';
 }

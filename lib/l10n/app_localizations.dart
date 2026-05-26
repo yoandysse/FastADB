@@ -620,6 +620,150 @@ abstract class AppLocalizations {
   /// **'Appears in the action bar of all devices'**
   String get shortcutsModalGlobalSubtitle;
 
+  /// No description provided for @fileManagerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'File Manager'**
+  String get fileManagerTitle;
+
+  /// No description provided for @fileManagerLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get fileManagerLoading;
+
+  /// No description provided for @fileManagerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is empty'**
+  String get fileManagerEmpty;
+
+  /// No description provided for @fileManagerPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission denied — this directory cannot be read'**
+  String get fileManagerPermissionDenied;
+
+  /// No description provided for @fileManagerUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get fileManagerUpload;
+
+  /// No description provided for @fileManagerDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get fileManagerDownload;
+
+  /// No description provided for @fileManagerNewFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'New Folder'**
+  String get fileManagerNewFolder;
+
+  /// No description provided for @fileManagerNewFolderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name'**
+  String get fileManagerNewFolderHint;
+
+  /// No description provided for @fileManagerDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get fileManagerDelete;
+
+  /// No description provided for @fileManagerDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? This cannot be undone.'**
+  String fileManagerDeleteConfirm(String name);
+
+  /// No description provided for @fileManagerRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get fileManagerRename;
+
+  /// No description provided for @fileManagerRenameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New name'**
+  String get fileManagerRenameHint;
+
+  /// No description provided for @fileManagerCopyPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy path'**
+  String get fileManagerCopyPath;
+
+  /// No description provided for @fileManagerColName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get fileManagerColName;
+
+  /// No description provided for @fileManagerColSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get fileManagerColSize;
+
+  /// No description provided for @fileManagerColModified.
+  ///
+  /// In en, this message translates to:
+  /// **'Modified'**
+  String get fileManagerColModified;
+
+  /// No description provided for @fileManagerColPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get fileManagerColPermissions;
+
+  /// No description provided for @fileManagerTransferComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer complete'**
+  String get fileManagerTransferComplete;
+
+  /// No description provided for @fileManagerTransferFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer failed'**
+  String get fileManagerTransferFailed;
+
+  /// No description provided for @fileManagerQuickInternal.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal Storage'**
+  String get fileManagerQuickInternal;
+
+  /// No description provided for @fileManagerQuickCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get fileManagerQuickCamera;
+
+  /// No description provided for @fileManagerQuickDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get fileManagerQuickDownloads;
+
+  /// No description provided for @fileManagerQuickTemp.
+  ///
+  /// In en, this message translates to:
+  /// **'Temp'**
+  String get fileManagerQuickTemp;
+
+  /// No description provided for @fileManagerErrorRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get fileManagerErrorRetry;
+
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:

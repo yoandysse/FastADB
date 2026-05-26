@@ -12,6 +12,7 @@ import '../../core/models/shortcut.dart';
 import '../../core/services/adb_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/widgets/apk_install_dialog.dart';
+import '../../shared/widgets/file_manager_dialog.dart';
 import '../../shared/widgets/logcat_dialog.dart';
 import '../../shared/widgets/shell_dialog.dart';
 import '../../shared/widgets/screenshot_preview_dialog.dart';
@@ -1062,6 +1063,29 @@ class _GlobalShortcuts extends ConsumerWidget {
         context: context,
         barrierDismissible: false,
         builder: (_) => LogcatDialog(
+          adbPath: adbPath,
+          deviceSerial: serial,
+          deviceAlias: device.alias,
+        ),
+      );
+      return;
+    }
+
+    if (shortcut.commandTemplate.contains('shell ls')) {
+      final adbPath = ref
+          .read(toolsConfigProvider)
+          .maybeWhen(data: (c) => c.adbPath, orElse: () => '');
+      final serial = _effectiveSerial(device);
+      if (adbPath.isEmpty || serial.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('ADB or device serial is missing')),
+        );
+        return;
+      }
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => FileManagerDialog(
           adbPath: adbPath,
           deviceSerial: serial,
           deviceAlias: device.alias,

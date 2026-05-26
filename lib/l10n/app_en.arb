@@ -130,6 +130,36 @@
   "shortcutsModalGlobalTitle": "Global",
   "shortcutsModalGlobalSubtitle": "Appears in the action bar of all devices",
 
+  "fileManagerTitle": "File Manager",
+  "fileManagerLoading": "Loading...",
+  "fileManagerEmpty": "This folder is empty",
+  "fileManagerPermissionDenied": "Permission denied — this directory cannot be read",
+  "fileManagerUpload": "Upload",
+  "fileManagerDownload": "Download",
+  "fileManagerNewFolder": "New Folder",
+  "fileManagerNewFolderHint": "Folder name",
+  "fileManagerDelete": "Delete",
+  "fileManagerDeleteConfirm": "Delete \"{name}\"? This cannot be undone.",
+  "@fileManagerDeleteConfirm": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "fileManagerRename": "Rename",
+  "fileManagerRenameHint": "New name",
+  "fileManagerCopyPath": "Copy path",
+  "fileManagerColName": "Name",
+  "fileManagerColSize": "Size",
+  "fileManagerColModified": "Modified",
+  "fileManagerColPermissions": "Permissions",
+  "fileManagerTransferComplete": "Transfer complete",
+  "fileManagerTransferFailed": "Transfer failed",
+  "fileManagerQuickInternal": "Internal Storage",
+  "fileManagerQuickCamera": "Camera",
+  "fileManagerQuickDownloads": "Downloads",
+  "fileManagerQuickTemp": "Temp",
+  "fileManagerErrorRetry": "Retry",
+
   "settingsTitle": "Settings",
   "settingsToolsSection": "External Tools",
   "settingsToolsSubtitle": "Configure the paths for ADB and scrcpy installed on your system.",

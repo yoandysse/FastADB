@@ -130,6 +130,36 @@
   "shortcutsModalGlobalTitle": "Global",
   "shortcutsModalGlobalSubtitle": "Aparece en la barra de acciones de todos los dispositivos",
 
+  "fileManagerTitle": "Administrador de Archivos",
+  "fileManagerLoading": "Cargando...",
+  "fileManagerEmpty": "Esta carpeta está vacía",
+  "fileManagerPermissionDenied": "Permiso denegado — no se puede leer este directorio",
+  "fileManagerUpload": "Subir",
+  "fileManagerDownload": "Descargar",
+  "fileManagerNewFolder": "Nueva Carpeta",
+  "fileManagerNewFolderHint": "Nombre de carpeta",
+  "fileManagerDelete": "Eliminar",
+  "fileManagerDeleteConfirm": "¿Eliminar \"{name}\"? Esta acción no se puede deshacer.",
+  "@fileManagerDeleteConfirm": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "fileManagerRename": "Renombrar",
+  "fileManagerRenameHint": "Nuevo nombre",
+  "fileManagerCopyPath": "Copiar ruta",
+  "fileManagerColName": "Nombre",
+  "fileManagerColSize": "Tamaño",
+  "fileManagerColModified": "Modificado",
+  "fileManagerColPermissions": "Permisos",
+  "fileManagerTransferComplete": "Transferencia completada",
+  "fileManagerTransferFailed": "Transferencia fallida",
+  "fileManagerQuickInternal": "Almacenamiento Interno",
+  "fileManagerQuickCamera": "Cámara",
+  "fileManagerQuickDownloads": "Descargas",
+  "fileManagerQuickTemp": "Temporal",
+  "fileManagerErrorRetry": "Reintentar",
+
   "settingsTitle": "Configuración",
   "settingsToolsSection": "Herramientas Externas",
   "settingsToolsSubtitle": "Configura las rutas de ADB y scrcpy instaladas en tu sistema.",

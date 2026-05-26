@@ -303,6 +303,81 @@ class AppLocalizationsEs extends AppLocalizations {
       'Aparece en la barra de acciones de todos los dispositivos';
 
   @override
+  String get fileManagerTitle => 'Administrador de Archivos';
+
+  @override
+  String get fileManagerLoading => 'Cargando...';
+
+  @override
+  String get fileManagerEmpty => 'Esta carpeta está vacía';
+
+  @override
+  String get fileManagerPermissionDenied =>
+      'Permiso denegado — no se puede leer este directorio';
+
+  @override
+  String get fileManagerUpload => 'Subir';
+
+  @override
+  String get fileManagerDownload => 'Descargar';
+
+  @override
+  String get fileManagerNewFolder => 'Nueva Carpeta';
+
+  @override
+  String get fileManagerNewFolderHint => 'Nombre de carpeta';
+
+  @override
+  String get fileManagerDelete => 'Eliminar';
+
+  @override
+  String fileManagerDeleteConfirm(String name) {
+    return '¿Eliminar \"$name\"? Esta acción no se puede deshacer.';
+  }
+
+  @override
+  String get fileManagerRename => 'Renombrar';
+
+  @override
+  String get fileManagerRenameHint => 'Nuevo nombre';
+
+  @override
+  String get fileManagerCopyPath => 'Copiar ruta';
+
+  @override
+  String get fileManagerColName => 'Nombre';
+
+  @override
+  String get fileManagerColSize => 'Tamaño';
+
+  @override
+  String get fileManagerColModified => 'Modificado';
+
+  @override
+  String get fileManagerColPermissions => 'Permisos';
+
+  @override
+  String get fileManagerTransferComplete => 'Transferencia completada';
+
+  @override
+  String get fileManagerTransferFailed => 'Transferencia fallida';
+
+  @override
+  String get fileManagerQuickInternal => 'Almacenamiento Interno';
+
+  @override
+  String get fileManagerQuickCamera => 'Cámara';
+
+  @override
+  String get fileManagerQuickDownloads => 'Descargas';
+
+  @override
+  String get fileManagerQuickTemp => 'Temporal';
+
+  @override
+  String get fileManagerErrorRetry => 'Reintentar';
+
+  @override
   String get settingsTitle => 'Configuración';
 
   @override

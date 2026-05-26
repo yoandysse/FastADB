@@ -1,5 +1,31 @@
 # FastADB Release Notes
 
+## 0.1.0-beta.9
+
+### Resumen
+
+FastADB v0.1.0-beta.9 se centra en incorporar y pulir el Administrador de Archivos ADB para dispositivos conectados.
+
+### Historial de cambios
+
+- Added a File Manager quick action for saved and detected devices.
+- Added directory browsing over ADB with `/sdcard` quick access, breadcrumb navigation, refresh, and localized columns.
+- Added upload, download, create folder, rename, delete, copy path, and drag-and-drop upload support.
+- Added single-selection behavior by default so selecting another file clears the previous selection.
+- Added explicit multi-select mode with checkboxes, select all, visible selection count, and bulk delete/download actions.
+- Exposed rename and delete actions in the toolbar instead of relying on right-click context menus.
+- Added confirm buttons for creating folders and renaming entries.
+- Fixed Android `ls -la` parsing so `/sdcard/` lists real directory contents instead of the `/sdcard` symlink.
+- Automatically refreshes the File Manager after delete, rename, create folder, and completed uploads.
+- Improved the File Manager layout so it opens fullscreen without background overlap and keeps sidebar labels readable.
+- Bumped the app version to `0.1.0-beta.9`.
+
+### Artefactos
+
+- macOS DMG
+- Windows x64 ZIP
+- Linux x64 TAR.GZ
+
 ## 0.1.0-beta.8
 
 Focus: interactive ADB diagnostics and saved USB devices.

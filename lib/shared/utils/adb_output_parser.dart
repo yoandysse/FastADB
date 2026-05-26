@@ -1,3 +1,6 @@
+import '../../core/models/file_entry.dart';
+import '../../core/models/transfer_progress.dart';
+
 class AdbOutputParser {
   static const String unauthorizedDeviceMessage =
       'Device is unauthorized. Unlock the Android device and accept the USB debugging prompt, then try again.';
@@ -191,5 +194,144 @@ class AdbOutputParser {
     }
 
     return fallback ?? trimmed;
+  }
+
+  /// Parse output from `adb shell ls -la <path>` into a list of FileEntry
+  static List<FileEntry> parseFilesList(String output, String parentPath) {
+    final lines = output.split('\n');
+    final entries = <FileEntry>[];
+    final normParentPath = parentPath.replaceAll(RegExp(r'/+$'), '');
+
+    for (final line in lines) {
+      final trimmed = line.trim();
+
+      if (trimmed.isEmpty ||
+          trimmed == 'total' ||
+          trimmed.startsWith('total ') ||
+          trimmed == '.' ||
+          trimmed == '..' ||
+          trimmed.contains('Permission denied') ||
+          trimmed.contains('No such file')) {
+        continue;
+      }
+
+      final parts = trimmed.split(RegExp(r'\s+'));
+      if (parts.length < 8) continue;
+
+      final permissions = parts[0];
+      if (permissions.isEmpty) continue;
+
+      final isDir = permissions[0] == 'd';
+      final isSymlink = permissions[0] == 'l';
+      final isSpecial =
+          permissions[0] == 'c' ||
+          permissions[0] == 'b' ||
+          permissions[0] == 'p' ||
+          permissions[0] == 's';
+
+      if (isSpecial) continue;
+
+      // parts: [permissions, links, owner, group, size, date, time, name...]
+      if (parts.length < 8) continue;
+
+      final sizeStr = parts[4];
+      final dateStr = parts[5];
+      final timeStr = parts[6];
+      final nameAndTarget = parts.sublist(7).join(' ');
+
+      int? size;
+      try {
+        size = int.parse(sizeStr);
+      } catch (_) {}
+
+      DateTime? modified;
+      try {
+        final dateTime = dateStr.contains('-')
+            ? '$dateStr $timeStr'
+            : '${DateTime.now().year}-$dateStr $timeStr';
+        modified = DateTime.parse(dateTime);
+      } catch (_) {}
+
+      String? name;
+      String? symlinkTarget;
+      if (isSymlink && nameAndTarget.contains(' -> ')) {
+        final parts2 = nameAndTarget.split(' -> ');
+        name = parts2[0].trim();
+        symlinkTarget = parts2.length > 1 ? parts2[1].trim() : null;
+      } else {
+        name = nameAndTarget;
+      }
+
+      if (name.isEmpty || name == '.' || name == '..') continue;
+
+      final path = '$normParentPath/$name';
+
+      entries.add(
+        FileEntry(
+          name: name,
+          path: path,
+          isDirectory: isDir,
+          isSymlink: isSymlink,
+          symlinkTarget: symlinkTarget,
+          sizeBytes: size,
+          permissions: permissions,
+          modified: modified,
+        ),
+      );
+    }
+
+    return entries;
+  }
+
+  /// Parse transfer progress from `adb pull/push` output
+  /// Returns null for unrecognized lines
+  static TransferProgress? parseTransferProgress(
+    String line, {
+    required String transferId,
+    required bool isPull,
+  }) {
+    final trimmed = line.trim();
+
+    if (trimmed.isEmpty) return null;
+
+    final progressRegex = RegExp(r'^\[\s*(\d+)%\]\s+(.+)$');
+    final progressMatch = progressRegex.firstMatch(trimmed);
+    if (progressMatch != null) {
+      final percentage = int.tryParse(progressMatch.group(1) ?? '0') ?? 0;
+      final currentFile = progressMatch.group(2);
+      return TransferProgress(
+        id: transferId,
+        percentage: percentage,
+        currentFile: currentFile,
+        status: TransferStatus.running,
+        isPull: isPull,
+      );
+    }
+
+    final completeRegex = RegExp(
+      r'^\d+\s+files?\s+(pulled|pushed)',
+      caseSensitive: false,
+    );
+    if (completeRegex.hasMatch(trimmed)) {
+      return TransferProgress(
+        id: transferId,
+        percentage: 100,
+        status: TransferStatus.complete,
+        isPull: isPull,
+      );
+    }
+
+    if (trimmed.toLowerCase().contains('error:') ||
+        trimmed.toLowerCase().contains('adb: error')) {
+      return TransferProgress(
+        id: transferId,
+        percentage: 0,
+        status: TransferStatus.error,
+        error: trimmed,
+        isPull: isPull,
+      );
+    }
+
+    return null;
   }
 }
